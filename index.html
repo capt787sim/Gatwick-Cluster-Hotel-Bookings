@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gatwick Cluster Hotel Bookings</title>
 <meta name="description" content="Anonymous team tally of hotel bookings.">
-<meta name="version" content="1.1">
-<meta name="theme-color" content="#1240e0">
+<meta name="version" content="1.2">
+<meta name="theme-color" content="#FF6600">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#eef1fb);--mut:light-dark(#555b6b,#a3aac0);--blue:light-dark(#1240e0,#6f8dff);--strip:#1240e0;--zone:light-dark(#eef2ff,#141a33);--line:light-dark(#d5dbee,#2a3256);--warn:light-dark(#b42318,#ff8a80)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#eef1fb);--mut:light-dark(#555b6b,#a3aac0);--blue:light-dark(#1240e0,#6f8dff);--strip:#FF6600;--zone:light-dark(#eef2ff,#141a33);--line:light-dark(#d5dbee,#2a3256);--warn:light-dark(#b42318,#ff8a80)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
@@ -98,9 +98,7 @@ textarea{width:100%;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:v
 .calg button.s,.calg button.e{background:var(--blue);color:#fff;font-weight:700}
 .calg button.s{border-radius:10px 0 0 10px}.calg button.e{border-radius:0 10px 10px 0}
 .calg button.s:not(.hasr){border-radius:10px}
-.calg button.t{background:color-mix(in srgb,var(--blue) 30%,transparent);border-radius:8px;font-weight:700}
-.calg button.t.s,.calg button.t.e{background:var(--blue)}
-.calg button.t.r{border-radius:0}
+.calg button.t{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;font-weight:700}
 .nights{margin-top:10px;font:600 20px/1.2 "Space Grotesk",sans-serif;color:var(--blue)}
 .nights.bad{color:var(--warn);font:500 15px Inter,sans-serif}
 .cats{border:1px solid var(--line);border-radius:12px;padding:4px 12px;background:var(--bg)}
@@ -121,7 +119,7 @@ textarea{width:100%;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:v
 /* one-screen phone layout */
 header{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
 h1{font-size:clamp(19px,5.2vw,30px);margin:0 0 6px}
-.sub{display:block;margin:-2px 0 8px;font-size:13px;line-height:1.35;opacity:.92}
+.sub{display:block;margin:-2px 0 8px;font-size:13px;line-height:1.35;font-weight:500}
 #navgap{height:2px!important}
 main{padding-block:6px 16px}
 .panel{padding:8px 12px;margin-bottom:6px}
@@ -148,12 +146,16 @@ main{padding-block:6px 16px}
 #done{margin-top:10px}
 #adminBar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 #cm{display:block;width:100%;margin-top:8px;min-height:38px;padding:6px 10px;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px}
+#cm::placeholder{font-size:14px}
+.logbtn{display:block;width:auto;max-width:100%;margin:0;padding:10px 14px;border:0;border-radius:14px;background:var(--zone);color:var(--ink);font:600 15.5px/1.2 "Space Grotesk",sans-serif;letter-spacing:-.01em;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1.5px var(--blue)}
+.logbtn:disabled{opacity:.5;cursor:default;box-shadow:none}
+.logbtn:not(:disabled):active{transform:translateY(1px)}
 </style>
 </head>
 <body>
 <header class="pad"><div class="wrap">
   <h1>Gatwick Cluster Hotel Bookings</h1>
-  <p class="sub">We want to record how many bookings we are making. This will help us negotiate the best rates. Please log your booking below, then rate it and add any comments about your stay.</p>
+  <p class="sub">Keeping a record of our bookings helps us negotiate the best deals for you. Please log your booking below and rate your stay. No personal data is recorded.</p>
   <nav role="tablist" id="nav" class="hide">
     <button role="tab" aria-selected="true" data-v="log">Log a stay</button>
     <button role="tab" aria-selected="false" data-v="rep">Report</button>
@@ -170,16 +172,18 @@ main{padding-block:6px 16px}
       <h2 class="ph">1. Select your hotel</h2>
       <div class="hgrid" id="hotelPick" role="radiogroup" aria-label="Hotel"><span class="sum">Loading hotels…</span></div>
       <input type="hidden" id="ci"><input type="hidden" id="co">
-      <h2 class="ph" style="margin-top:12px">2. Select your check-in and check-out dates</h2>
+    </div>
+    <div class="card zone panel">
+      <h2 class="ph">2. Select your check-in and check-out dates</h2>
       <div id="cal" class="cal"></div>
       <div class="nights" id="nights" aria-live="polite"></div>
     </div>
     <div class="card zone panel">
       <h2 class="ph">3. Rate your booking <span class="opt">(rate any that apply)</span></h2>
       <div id="rateBox"></div>
-      <input type="text" id="cm" maxlength="300" autocomplete="off" placeholder="Add any comments you wish to make" aria-label="Comments">
+      <input type="text" id="cm" maxlength="300" autocomplete="off" placeholder="Add any other comments about your stay here" aria-label="Comments">
     </div>
-    <div class="btnrow"><button class="go" id="save" type="submit" disabled>4. Save your booking</button><button type="button" class="btn" id="reset">Cancel</button></div>
+    <button class="logbtn" id="save" type="submit" disabled>4. Log your booking</button>
     </form>
     <div id="done" class="msg hide" aria-live="polite"></div>
 
@@ -234,7 +238,7 @@ main{padding-block:6px 16px}
 <footer class="pad"><div class="wrap" id="adminBar">
   <a class="link" href="hotels.html" id="hotelInfo" target="_blank" rel="noopener">Hotel information</a><button class="link" id="adminIn" type="button">Administrator sign-in</button>
 </div>
-<div class="wrap" style="font-size:12px;color:var(--mut);margin-top:6px">App version 1.1</div></footer>
+<div class="wrap" style="font-size:12px;color:var(--mut);margin-top:6px">version 1.2</div></footer>
 
 <script type="module">
 import { firebaseConfig } from './firebase-config.js';
@@ -259,7 +263,7 @@ const mkCode=()=>Array.from(crypto.getRandomValues(new Uint32Array(5)),v=>ALPH[v
 
 let fs=null,auth=null,ready=false,isAdmin=false,unsubAll=null;
 let hotels=[],allBookings=new Map(),mineData=new Map(),rooms=1;
-let mine=ls.get('roomlog.mine',[]),hotelSel=ls.get('roomlog.hotel',null);
+let mine=ls.get('roomlog.mine',[]),hotelSel=null;
 const today=new Date();today.setUTCHours(0,0,0,0);
 $('ci').value='';$('co').value='';
 
@@ -343,7 +347,7 @@ function rateUI(box,r,onChange){
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
 const meanR=r=>r?Math.round(avg(Object.values(r))*10)/10:null;
 let getRate=rateUI($('rateBox'));
-$('reset').onclick=()=>{
+if($('reset'))$('reset').onclick=()=>{
   hotelSel=null;ls.set('roomlog.hotel',null);$('ci').value='';$('co').value='';calMode='in';repeatN=0;
   calMonth=Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),1);drawCal();getRate=rateUI($('rateBox'));$('cm').value='';
   $('done').className='msg hide';show('');renderHotels();scrollTo({top:0,behavior:'smooth'});
@@ -360,12 +364,12 @@ $('f').addEventListener('submit',async e=>{
     let code;for(let i=0;i<5;i++){code=mkCode();if(!(await getDoc(doc(fs,'bookings',code))).exists())break}
     await setDoc(doc(fs,'bookings',code),{...body,code,createdAt:serverTimestamp()});
     mine=[code,...mine.filter(c=>c!==code)];ls.set('roomlog.mine',mine);
-    mineData.set(code,{...body,code});renderMine();$('ci').value='';$('co').value='';calMode='in';drawCal();getRate=rateUI($('rateBox'));setRooms(1);$('cm').value='';
+    mineData.set(code,{...body,code});renderMine();$('ci').value='';$('co').value='';calMode='in';drawCal();getRate=rateUI($('rateBox'));setRooms(1);$('cm').value='';hotelSel=null;renderHotels();
     const d=$('done');d.className='msg';
-    d.innerHTML=`<b>Saved.</b> ${esc(h.name)}, ${esc(nice(body.checkIn))} to ${esc(nice(body.checkOut))}. Thank you. <button class="btn danger" type="button" id="undo">Delete this booking</button>`;
-    $('undo').onclick=async e=>{const u=e.currentTarget;if(u.dataset.sure!=='1'){u.dataset.sure='1';u.textContent='Tap again to delete';return}
-      try{await deleteDoc(doc(fs,'bookings',code));mine=mine.filter(c=>c!==code);ls.set('roomlog.mine',mine);mineData.delete(code);renderMine();d.textContent='Booking deleted.'}
-      catch(err){try{await updateDoc(doc(fs,'bookings',code),{status:'cancelled',cancelledAt:new Date().toISOString()});await loadMine();d.textContent='Booking deleted.'}catch(e2){fail(e2)}}};
+    d.innerHTML=`<b>Saved.</b> ${esc(h.name)}, ${esc(nice(body.checkIn))} to ${esc(nice(body.checkOut))}. Thank you. <button class="btn" type="button" id="undo">Undo</button>`;
+    $('undo').onclick=async e=>{const u=e.currentTarget;if(u.dataset.sure!=='1'){u.dataset.sure='1';u.textContent='Tap again to undo';return}
+      try{await deleteDoc(doc(fs,'bookings',code));mine=mine.filter(c=>c!==code);ls.set('roomlog.mine',mine);mineData.delete(code);renderMine();d.textContent='Booking removed.'}
+      catch(err){try{await updateDoc(doc(fs,'bookings',code),{status:'cancelled',cancelledAt:new Date().toISOString()});await loadMine();d.textContent='Booking removed.'}catch(e2){fail(e2)}}};
   }catch(err){fail(err)}
   calc();
 });

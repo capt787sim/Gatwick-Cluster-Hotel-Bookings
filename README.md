@@ -1,6 +1,6 @@
 # Gatwick Cluster Hotel Bookings
 
-**Version 1.1** (2 December 2026). The version number is also shown at the bottom of the app.
+**Version 1.2** (2 December 2026). The version number is also shown at the bottom of the app.
 
 An anonymous team tally of hotel bookings. Colleagues log hotel, rooms and dates without signing in; administrators sign in with Google to see the report and manage hotels. Hosted on GitHub Pages, with data in Google Firebase (Firestore).
 
@@ -22,3 +22,4 @@ The values in `firebase-config.js` are not secret. The security rules stop anyon
 
 - **1.0** (2 Dec 2026): first release. One-screen booking form (hotel, dates, ratings, comments), administrator report, hotel management, hotel sheet link and upload.
 - **1.1** (2 Dec 2026): numbered steps 1 to 4 (select your hotel, select your dates, rate your booking, save); calendar prompt line removed; the Hotel information link now opens the newest HOTAC PDF directly.
+- **1.2** (2 Dec 2026): opens with everything cleared and clears again after each save; Undo after saving; Cancel removed; new introduction; dates are their own section; "4. Log your booking" button; orange header (#FF6600); today underlined; new comments hint.
