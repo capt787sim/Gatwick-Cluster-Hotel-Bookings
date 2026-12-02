@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#1240e0"/>
+  <g transform="translate(256 262) rotate(-12)">
+    <rect x="-118" y="-150" width="236" height="300" rx="34" fill="#ffffff"/>
+    <circle cx="0" cy="-92" r="22" fill="#1240e0"/>
+    <rect x="-80" y="-30" width="160" height="16" rx="8" fill="#c9d4ff"/>
+    <text x="0" y="78" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="96" fill="#1240e0">GC</text>
+  </g>
+</svg>

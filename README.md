@@ -1,0 +1,17 @@
+# Gatwick Cluster Hotel Bookings
+
+An anonymous team tally of hotel bookings. Colleagues log hotel, rooms and dates without signing in; administrators sign in with Google to see the report and manage hotels. Hosted on GitHub Pages, with data in Google Firebase (Firestore).
+
+## Setup in short
+
+1. **Firebase** (console.firebase.google.com): create a project (Analytics off, free Spark plan).
+2. Add a **web app** (`</>`), no Hosting. Copy its settings into `firebase-config.js`.
+3. **Authentication → Sign-in method**: enable **Anonymous** and **Google**.
+4. **Firestore Database → Create database**: Production mode, location **europe-west2 (London)**.
+5. **Firestore → Rules**: paste all of `firestore.rules`, then Publish.
+6. **GitHub**: upload all files to a public repo, then Settings → Pages → Deploy from branch `main`, `/ (root)`.
+7. **Firebase → Authentication → Settings → Authorized domains**: add `your-username.github.io`.
+8. Open the site, tap **Administrator sign-in**, and copy the ID shown. In Firestore, create the collection `admins` with a document whose ID is that ID (any field). Reload the page.
+9. **Report → Manage hotels**: add the hotels.
+
+The values in `firebase-config.js` are not secret. The security rules stop anyone who isn't an administrator from listing bookings or changing hotels.
