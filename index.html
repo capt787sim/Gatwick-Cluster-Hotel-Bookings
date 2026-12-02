@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gatwick Cluster Hotel Bookings</title>
+<meta name="description" content="Anonymous team tally of hotel bookings.">
+<meta name="theme-color" content="#1240e0">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gatwick Hotels">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#eef1fb);--mut:light-dark(#555b6b,#a3aac0);--blue:light-dark(#1240e0,#6f8dff);--strip:#1240e0;--zone:light-dark(#eef2ff,#141a33);--line:light-dark(#d5dbee,#2a3256);--warn:light-dark(#b42318,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font-family:inherit}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto}
+header{background:var(--strip);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
+h1{font:600 clamp(30px,6vw,44px)/1.05 "Space Grotesk",sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+.sub{margin:0 0 18px;opacity:.85;font-size:15px}
+nav{display:flex;gap:4px}
+nav button{flex:1;font:600 15px Inter,sans-serif;color:#fff;background:transparent;border:0;border-radius:10px 10px 0 0;padding:12px 6px;min-height:46px;cursor:pointer;opacity:.8}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{padding-block:22px 24px}
+footer{padding-block:8px calc(env(safe-area-inset-bottom,0px) + 28px);font-size:14px;color:var(--mut)}
+.link{background:none;border:0;color:var(--blue);font:inherit;text-decoration:underline;cursor:pointer;padding:8px 0}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg)}
+.zone{background:var(--zone);border-color:transparent}
+h2{font:600 22px/1.15 "Space Grotesk",sans-serif;letter-spacing:-.01em;margin:0 0 12px}
+label.f,.f{display:block;font-weight:600;font-size:15px;margin:16px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;font-weight:500;cursor:pointer;background:var(--bg)}
+.chip input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.dates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+input[type=text],select{width:100%;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.step{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.step button{width:48px;height:46px;border:0;background:var(--zone);color:var(--ink);font:600 22px Inter,sans-serif;cursor:pointer}
+.step output{min-width:52px;text-align:center;font:600 22px "Space Grotesk",sans-serif}
+.sum{font-size:15px;color:var(--mut)}
+.go{width:100%;margin-top:20px;min-height:54px;border:0;border-radius:12px;background:var(--blue);color:#fff;font:600 18px Inter,sans-serif;cursor:pointer}
+.go:disabled{opacity:.45;cursor:default}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.btn.danger{color:var(--warn)}
+.msg{margin-top:14px;padding:14px;border-radius:12px;background:var(--zone);font-size:15px}
+.msg.err{color:var(--warn)}
+.code{font:600 22px "Space Grotesk",monospace;letter-spacing:.08em;color:var(--blue)}
+.list{display:grid;gap:10px;margin-top:12px}
+.bk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.bk h3{margin:0;font:600 17px Inter,sans-serif}
+.bk p{margin:0;color:var(--mut);font-size:14px}
+.bk .acts{display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1}
+.cx{opacity:.6}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin:14px 0 18px}
+.fig b{display:block;font:600 clamp(28px,6vw,38px)/1 "Space Grotesk",sans-serif;white-space:nowrap}
+.fig span{font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
+thead th,thead th:first-child{font-weight:600;background:var(--zone)}
+tfoot td{font-weight:600;border-bottom:0}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.hide{display:none!important}
+.stars{display:inline-flex;gap:2px}
+.stars button{width:36px;height:40px;border:0;background:transparent;font-size:24px;line-height:1;color:var(--line);cursor:pointer;padding:0}
+.stars button.on{color:#f2a900}
+textarea{width:100%;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:84px;resize:vertical}
+.opt{font-weight:400;color:var(--mut)}
+.fb{display:grid;gap:10px;margin-top:12px}
+.fb q{display:block;margin-top:8px;padding-left:10px;border-left:3px solid var(--line);font-size:15px;quotes:none}
+.rate{margin-top:10px}
+.dbtn{width:100%;min-height:46px;text-align:left;font:500 16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;white-space:nowrap}
+.dbtn.act{border-color:var(--blue);outline:2px solid var(--blue)}
+.cal{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}
+.calh{display:flex;align-items:center;justify-content:space-between}
+.calh b{font:600 18px "Space Grotesk",sans-serif}
+.calh .nav{width:44px;height:44px;border:0;background:var(--zone);border-radius:10px;font-size:22px;color:var(--ink);cursor:pointer}
+.calhint{margin:4px 0 8px;font-size:14px;color:var(--mut);text-align:center}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px 0;text-align:center}
+.calg i{font-style:normal;font-size:13px;color:var(--mut);padding:4px 0}
+.calg button{height:42px;border:0;background:transparent;color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer;padding:0}
+.calg button.r{background:color-mix(in srgb,var(--blue) 16%,transparent)}
+.calg button.s,.calg button.e{background:var(--blue);color:#fff;font-weight:700}
+.calg button.s{border-radius:10px 0 0 10px}.calg button.e{border-radius:0 10px 10px 0}
+.calg button.s:not(.hasr){border-radius:10px}
+.calg button.t{background:color-mix(in srgb,var(--blue) 30%,transparent);border-radius:8px;font-weight:700}
+.calg button.t.s,.calg button.t.e{background:var(--blue)}
+.calg button.t.r{border-radius:0}
+.nights{margin-top:10px;font:600 20px/1.2 "Space Grotesk",sans-serif;color:var(--blue)}
+.nights.bad{color:var(--warn);font:500 15px Inter,sans-serif}
+.cats{border:1px solid var(--line);border-radius:12px;padding:4px 12px;background:var(--bg)}
+.catgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:8px 0;font-size:15px}
+.catline{font-size:14px;color:var(--mut);margin:6px 0 0}
+.catline b{color:var(--ink)}
+.saverow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+.saverow .nights{margin:0;flex:1 1 auto;font-size:18px}
+.saverow .go{width:auto;margin:0;padding:0 22px;flex:0 0 auto;font-size:17px}
+.chips.rooms .chip span{min-width:56px;justify-content:center;font-weight:600}
+#codeIn::placeholder{text-transform:none}
+.codebtn{background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px;font-size:15px!important}
+.btnrow{display:flex;gap:10px;margin-top:20px}
+.btnrow .go{margin:0;flex:2 1 0}
+.btnrow .btn{flex:1 1 0;min-height:54px;font-size:17px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+@media(max-width:600px){th,td{padding:7px 6px;font-size:13px}.card{padding:14px}}
+/* one-screen phone layout */
+header{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
+h1{font-size:clamp(19px,5.2vw,30px);margin:0 0 6px}
+.sub{display:block;margin:-2px 0 8px;font-size:13px;line-height:1.35;opacity:.92}
+#navgap{height:2px!important}
+main{padding-block:6px 16px}
+.panel{padding:8px 12px;margin-bottom:6px}
+.ph{font-size:17px;margin:0 0 6px}
+.ph .opt{font:400 13px Inter,sans-serif}
+.hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.hgrid .sum{grid-column:1/-1}
+.hgrid .chip{display:block}
+.hgrid .chip span{display:flex;width:100%;min-height:36px;padding:4px 8px;justify-content:center;align-items:center;text-align:center;font-size:13px;line-height:1.15;border-radius:10px}
+.cal{margin-top:6px;padding:2px 8px 4px}
+.calh .nav{width:36px;height:32px;font-size:20px}
+.calh b{font-size:16px}
+.calg{gap:1px 0}
+.calg i{font-size:12px;padding:2px 0}
+.calg button{height:25px;font-size:14px}
+.nights{margin-top:6px;font-size:16px}
+.nights.bad{font-size:14px}
+.nights.hint{font:500 13px/1.3 Inter,sans-serif;letter-spacing:-.01em}
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 12px}
+.rcell span{display:block;font-size:13px;font-weight:500;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcell .stars button{width:28px;height:24px;font-size:21px;line-height:1}
+.btnrow{margin-top:0}
+.btnrow .go,.btnrow .btn{min-height:44px}
+#done{margin-top:10px}
+#adminBar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#cm{display:block;width:100%;margin-top:8px;min-height:38px;padding:6px 10px;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px}
+</style>
+</head>
+<body>
+<header class="pad"><div class="wrap">
+  <h1>Gatwick Cluster Hotel Bookings</h1>
+  <p class="sub">We want to record how many bookings we are making. This will help us negotiate the best rates. Please log your booking below, then rate it and add any comments about your stay.</p>
+  <nav role="tablist" id="nav" class="hide">
+    <button role="tab" aria-selected="true" data-v="log">Log a stay</button>
+    <button role="tab" aria-selected="false" data-v="rep">Report</button>
+  </nav>
+  <div id="navgap" style="height:14px"></div>
+</div></header>
+
+<main class="pad"><div class="wrap">
+  <div id="status" class="msg hide" role="status"></div>
+
+  <section id="v-log">
+    <form id="f" novalidate>
+    <div class="card zone panel">
+      <h2 class="ph">1. Log your booking</h2>
+      <div class="hgrid" id="hotelPick" role="radiogroup" aria-label="Hotel"><span class="sum">Loading hotels…</span></div>
+      <input type="hidden" id="ci"><input type="hidden" id="co">
+      <div id="cal" class="cal"></div>
+      <div class="nights" id="nights" aria-live="polite"></div>
+    </div>
+    <div class="card zone panel">
+      <h2 class="ph">2. Rate your booking <span class="opt">(rate any that apply)</span></h2>
+      <div id="rateBox"></div>
+      <input type="text" id="cm" maxlength="300" autocomplete="off" placeholder="Add any comments you wish to make" aria-label="Comments">
+    </div>
+    <div class="btnrow"><button class="go" id="save" type="submit" disabled>3. Save your booking</button><button type="button" class="btn" id="reset">Cancel</button></div>
+    </form>
+    <div id="done" class="msg hide" aria-live="polite"></div>
+
+  </section>
+
+  <section id="v-rep" class="hide">
+    <h2 id="repTitle">Report</h2>
+    <div class="ctrls">
+      <div><label class="f" for="yr" style="margin-top:0">Year</label><select id="yr"></select></div>
+      <div><label class="f" for="ms" style="margin-top:0">Show</label><select id="ms"><option value="rn">Room-nights</option><option value="b">Bookings</option></select></div>
+    </div>
+    <div class="figs" id="figs"></div>
+    <div class="scroll"><table id="grid"></table></div>
+    <p class="note">Room-nights are split by the month each night falls in. Bookings count in the check-in month. Cancelled bookings are left out.</p>
+    <div class="row" style="margin-top:12px"><button class="btn" id="dlGrid" type="button">Download this table (CSV)</button><button class="btn" id="dlAll" type="button">Download all bookings (CSV)</button></div>
+    <h2 style="margin-top:28px">Hotel ratings and comments</h2>
+    <div id="fb" class="fb"></div>
+    <h2 style="margin-top:28px">Manage hotels</h2>
+    <div class="card zone">
+      <div id="hlist" class="list" style="margin-top:0"></div>
+      <label class="f" for="newHotel">Add a hotel</label>
+      <div class="row"><input type="text" id="newHotel" placeholder="Hotel name and town" maxlength="80" style="flex:1 1 14em"><button type="button" class="btn" id="saveHotel">Add</button></div>
+      <p class="note">Hidden hotels stay in past reports but no longer appear on the booking form. Renaming a hotel updates every report.</p>
+    </div>
+  </section>
+</div></main>
+
+<footer class="pad"><div class="wrap" id="adminBar">
+  <a class="link" href="hotels.html" id="hotelInfo">Hotel information</a><button class="link" id="adminIn" type="button">Administrator sign-in</button>
+</div></footer>
+
+<script type="module">
+import { firebaseConfig } from './firebase-config.js';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInAnonymously, signInWithPopup, GoogleAuthProvider, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, doc, collection, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAY=864e5;
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ymd=d=>d.toISOString().slice(0,10);
+const ut=s=>Date.parse(s+'T00:00:00Z');
+const nightsOf=b=>Math.round((ut(b.checkOut)-ut(b.checkIn))/DAY);
+const nice=s=>{const d=new Date(ut(s));return d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear()};
+const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+const CATS=[['clean','Cleanliness'],['comfort','Bed comfort'],['quiet','Noise (5 stars = quiet)'],['parking','Availability of parking'],['location','Location'],['food','Food and drink']];
+const ALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const mkCode=()=>Array.from(crypto.getRandomValues(new Uint32Array(5)),v=>ALPH[v%ALPH.length]).join('');
+
+let fs=null,auth=null,ready=false,isAdmin=false,unsubAll=null;
+let hotels=[],allBookings=new Map(),mineData=new Map(),rooms=1;
+let mine=ls.get('roomlog.mine',[]),hotelSel=ls.get('roomlog.hotel',null);
+const today=new Date();today.setUTCHours(0,0,0,0);
+$('ci').value='';$('co').value='';
+
+function show(msg,err){const s=$('status');s.textContent=msg||'';s.className=msg?'msg'+(err?' err':''):'msg hide'}
+function fail(e){
+  console.error(e);
+  if(e&&e.code==='permission-denied')show('That change was refused. If this keeps happening, reload the page.',true);
+  else if(e&&e.code==='unavailable')show('You seem to be offline. Try again when you have signal.',true);
+  else show('Something went wrong. Please try again.',true);
+}
+const hotelName=id=>(hotels.find(h=>h.id===id)||{}).name;
+
+/* tabs */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  ['log','rep'].forEach(v=>$('v-'+v).classList.toggle('hide',v!==b.dataset.v));
+  if(b.dataset.v==='rep')renderReport();
+});
+
+/* calendar: first tap = check-in, second tap = check-out */
+let calMode='in',calMonth=0,repeatN=0;
+const fmtBtn=s=>{if(!s)return'Select date';const d=new Date(ut(s));return['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]+' '+d.getUTCDate()+' '+MON[d.getUTCMonth()]};
+const calOpen=()=>true;
+function dateBtns(){if(!$('bci'))return;$('bci').textContent=fmtBtn($('ci').value);$('bco').textContent=fmtBtn($('co').value);$('bci').classList.toggle('act',calOpen()&&calMode==='in');$('bco').classList.toggle('act',calOpen()&&calMode==='out')}
+function openCal(m){calMode=m;const d=new Date(ut($(m==='in'?'ci':'co').value||$('ci').value||ymd(today)));calMonth=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1);$('cal').classList.remove('hide');drawCal();dateBtns()}
+if($('bci')){$('bci').onclick=()=>openCal('in');$('bco').onclick=()=>openCal('out')}
+function drawCal(){
+  const m=new Date(calMonth),y=m.getUTCFullYear(),mo=m.getUTCMonth(),first=(m.getUTCDay()+6)%7,days=new Date(Date.UTC(y,mo+1,0)).getUTCDate();
+  const ci=$('ci').value,co=$('co').value,td=ymd(today);let cells='<span></span>'.repeat(first);
+  for(let d=1;d<=days;d++){const s=ymd(new Date(Date.UTC(y,mo,d)));cells+=`<button type="button" class="${s===ci?'s'+(co?' hasr':''):''} ${s===co?'e':''} ${ci&&co&&s>ci&&s<co?'r':''} ${s===td?'t':''}" data-d="${s}" aria-label="${d} ${MONL[mo]}">${d}</button>`}
+  $('cal').innerHTML=`<div class="calh"><button type="button" class="nav" data-m="-1" aria-label="Previous month">‹</button><b>${MONL[mo]} ${y}</b><button type="button" class="nav" data-m="1" aria-label="Next month">›</button></div><div class="calg">${['M','T','W','T','F','S','S'].map(x=>`<i>${x}</i>`).join('')}${cells}</div>`;
+  $('cal').querySelectorAll('.nav').forEach(b=>b.onclick=()=>{calMonth=Date.UTC(y,mo+ +b.dataset.m,1);drawCal()});
+  $('cal').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>pick(b.dataset.d));
+}
+function pick(s){
+  if(calMode==='in'||!$('ci').value||s<=$('ci').value){
+    $('ci').value=s;
+    if(repeatN){$('co').value=ymd(new Date(ut(s)+repeatN*DAY));repeatN=0;calMode='in'}
+    else{$('co').value='';calMode='out'}
+  }
+  else{$('co').value=s;calMode='in'}
+  calc();drawCal();
+}
+function calc(){
+  dateBtns();
+  const ci=$('ci').value,co=$('co').value;let ok=true,nt='',bad=false;
+  if(!ci){ok=false;nt='Tap your check-in and check-out dates on the calendar'}
+  else if(!co){ok=false;nt='Now tap your check-out date'}
+  else{const n=nightsOf({checkIn:ci,checkOut:co});
+    if(n<1){ok=false;bad=true;nt='Check out must be after check in'}
+    else nt=fmtBtn(ci)+' to '+fmtBtn(co)+' · '+pl(n,'night')+(n>30?' (long stay, please check)':'');}
+  $('nights').textContent=nt;$('nights').classList.toggle('bad',bad);$('nights').classList.toggle('hint',!ci||!co);
+  if(!hotelSel||!hotels.some(h=>h.id===hotelSel&&h.active!==false))ok=false;
+  $('save').disabled=!ok||!ready;
+}
+calMonth=Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),1);drawCal();
+const setRooms=n=>{rooms=Math.min(4,Math.max(1,n));document.querySelectorAll('input[name=rooms]').forEach(i=>i.checked=+i.value===rooms)};
+document.querySelectorAll('input[name=rooms]').forEach(i=>i.onchange=()=>{rooms=+i.value;calc()});
+
+/* hotel chips */
+function renderHotels(){
+  const act=hotels.filter(h=>h.active!==false).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  const box=$('hotelPick');
+  box.innerHTML=act.length?act.map(h=>`<label class="chip"><input type="radio" name="h" value="${esc(h.id)}"${h.id===hotelSel?' checked':''}><span>${esc(h.name)}</span></label>`).join(''):`<span class="sum">${isAdmin?'No hotels yet: add them under Report':'No hotels yet'}</span>`;
+  box.querySelectorAll('input').forEach(i=>i.onchange=()=>{hotelSel=i.value;ls.set('roomlog.hotel',hotelSel);calc()});
+  calc();renderHotelAdmin();
+}
+
+/* ratings */
+function stars(el,v,onChange){
+  el.dataset.v=v;
+  el.innerHTML=[1,2,3,4,5].map(i=>`<button type="button" aria-label="${i} star${i>1?'s':''}" aria-pressed="${i<=v}" class="${i<=v?'on':''}" data-i="${i}">★</button>`).join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{stars(el,+b.dataset.i===+el.dataset.v?0:+b.dataset.i,onChange);if(onChange)onChange()});
+}
+function rateUI(box,r,onChange){
+  r=r||{};
+  box.innerHTML=`<div class="rgrid">${CATS.map(([k,l])=>`<div class="rcell"><span>${l}</span><div class="stars" data-k="${k}"></div></div>`).join('')}</div>`;
+  box.querySelectorAll('.stars').forEach(s=>stars(s,r[s.dataset.k]||0,onChange));
+  return()=>{const o={};box.querySelectorAll('.stars').forEach(s=>{const v=+s.dataset.v;if(v)o[s.dataset.k]=v});return Object.keys(o).length?o:null};
+}
+const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const meanR=r=>r?Math.round(avg(Object.values(r))*10)/10:null;
+let getRate=rateUI($('rateBox'));
+$('reset').onclick=()=>{
+  hotelSel=null;ls.set('roomlog.hotel',null);$('ci').value='';$('co').value='';calMode='in';repeatN=0;
+  calMonth=Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),1);drawCal();getRate=rateUI($('rateBox'));$('cm').value='';
+  $('done').className='msg hide';show('');renderHotels();scrollTo({top:0,behavior:'smooth'});
+};
+const clean=s=>s.trim().replace(/[ \t]+\n/g,'\n').slice(0,600);
+
+/* save */
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();if($('save').disabled)return;
+  const h=hotels.find(x=>x.id===hotelSel);
+  const body={hotelId:h.id,hotelName:h.name,checkIn:$('ci').value,checkOut:$('co').value,rooms,status:'active',loggedAt:new Date().toISOString(),ratings:null,rating:null,comment:null};body.comment=clean($('cm').value)||null;body.ratings=getRate();body.rating=meanR(body.ratings);
+  $('save').disabled=true;show('');
+  try{
+    let code;for(let i=0;i<5;i++){code=mkCode();if(!(await getDoc(doc(fs,'bookings',code))).exists())break}
+    await setDoc(doc(fs,'bookings',code),{...body,code,createdAt:serverTimestamp()});
+    mine=[code,...mine.filter(c=>c!==code)];ls.set('roomlog.mine',mine);
+    mineData.set(code,{...body,code});renderMine();$('ci').value='';$('co').value='';calMode='in';drawCal();getRate=rateUI($('rateBox'));setRooms(1);$('cm').value='';
+    const d=$('done');d.className='msg';
+    d.innerHTML=`<b>Saved.</b> ${esc(h.name)}, ${esc(nice(body.checkIn))} to ${esc(nice(body.checkOut))}. Thank you. <button class="btn danger" type="button" id="undo">Delete this booking</button>`;
+    $('undo').onclick=async e=>{const u=e.currentTarget;if(u.dataset.sure!=='1'){u.dataset.sure='1';u.textContent='Tap again to delete';return}
+      try{await deleteDoc(doc(fs,'bookings',code));mine=mine.filter(c=>c!==code);ls.set('roomlog.mine',mine);mineData.delete(code);renderMine();d.textContent='Booking deleted.'}
+      catch(err){try{await updateDoc(doc(fs,'bookings',code),{status:'cancelled',cancelledAt:new Date().toISOString()});await loadMine();d.textContent='Booking deleted.'}catch(e2){fail(e2)}}};
+  }catch(err){fail(err)}
+  calc();
+});
+
+/* my bookings: each booking is fetched by its code; nobody can list other people's */
+async function loadMine(){
+  if(!$('mine'))return;
+  if(!ready){renderMine();return}
+  await Promise.all(mine.map(async c=>{try{const s=await getDoc(doc(fs,'bookings',c));if(s.exists())mineData.set(c,s.data());else mineData.delete(c)}catch(e){}}));
+  renderMine();
+}
+function renderMine(){
+  if(!$('mine'))return;
+  const rows=mine.map(c=>mineData.get(c)).filter(Boolean).sort((a,b)=>b.checkIn.localeCompare(a.checkIn));
+  $('mine').innerHTML=rows.length?rows.map(b=>{const n=nightsOf(b),cx=b.status==='cancelled',c=esc(b.code);
+    return `<div class="card bk${cx?' cx':''}"><div><h3>${esc(hotelName(b.hotelId)||b.hotelName)}</h3><p>${esc(nice(b.checkIn))} to ${esc(nice(b.checkOut))} · ${pl(n,'night')} · ${pl(b.rooms,'room')}${cx?' · <b>Deleted</b>':''}</p></div><button type="button" class="code codebtn" data-pick="${c}" aria-label="Delete booking ${c}">${c}</button>
+    ${cx?'':`<div class="rb" data-rate="${c}" style="grid-column:1/-1"></div><p class="note" data-st="${c}" style="grid-column:1/-1;margin:0;min-height:1.3em"></p>`}
+    <div class="acts">${cx?'':`<button class="btn danger" type="button" data-a="cancel" data-c="${c}">Didn&rsquo;t stay? Remove booking here</button>`}</div></div>`}).join('')
+    :`<p class="sum">${ready?'Nothing saved on this phone yet. Bookings you save appear here.':'Connecting…'}</p>`;
+  $('mine').querySelectorAll('.acts button').forEach(b=>b.onclick=()=>act(b.dataset.a,b.dataset.c,b));
+  $('mine').querySelectorAll('[data-rate]').forEach(box=>{
+    const code=box.dataset.rate,st=$('mine').querySelector(`[data-st="${CSS.escape(code)}"]`);let get=null,t=0;
+    get=rateUI(box,(mineData.get(code)||{}).ratings,()=>{clearTimeout(t);st.textContent='Saving…';t=setTimeout(async()=>{const r=get();
+      try{await updateDoc(doc(fs,'bookings',code),{ratings:r,rating:meanR(r)});const b=mineData.get(code);if(b)mineData.set(code,{...b,ratings:r,rating:meanR(r)});st.textContent='Rating saved'}catch(e){st.textContent='';fail(e)}},600)});
+  });
+  $('mine').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{$('codeIn').value=b.dataset.pick;$('find').click();$('codeIn').closest('.card').scrollIntoView({behavior:'smooth',block:'center'})});
+}
+async function act(a,code,btn){
+  const b=mineData.get(code);if(!b)return;const ref=doc(fs,'bookings',code);
+  if(a==='again'){
+    hotelSel=b.hotelId;setRooms(b.rooms);repeatN=nightsOf(b);$('ci').value='';$('co').value='';renderHotels();openCal('in');
+    $('done').className='msg';$('done').textContent=`Same hotel and ${pl(rooms,'room')}. Tap the new check-in date and ${pl(repeatN,'night')} will be filled in, then save.`;
+    $('f').scrollIntoView({behavior:'smooth',block:'start'});return;
+  }
+  if(a==='rate'){
+    const card=btn.closest('.bk');if(card.querySelector('.rate'))return;
+    const box=document.createElement('div');box.className='rate';box.style.gridColumn='1/-1';
+    box.innerHTML='<div class="rb"></div><textarea maxlength="600" style="margin-top:10px" placeholder="Comments (optional). Please don\'t include names."></textarea><div class="row" style="margin-top:8px"><button class="btn" type="button" data-save="1">Save rating</button></div>';
+    const get=rateUI(box.querySelector('.rb'),b.ratings),ta=box.querySelector('textarea');ta.value=b.comment||'';
+    box.querySelector('[data-save]').onclick=async()=>{const r=get();try{await updateDoc(ref,{ratings:r,rating:meanR(r),comment:clean(ta.value)||null});await loadMine()}catch(e){fail(e)}};
+    card.appendChild(box);return;
+  }
+  if(a==='cancel'&&btn.dataset.sure!=='1'){btn.dataset.sure='1';btn.textContent='Tap again to delete';return}
+  try{
+    if(a==='cancel')await updateDoc(ref,{status:'cancelled',cancelledAt:new Date().toISOString()});
+    if(a==='restore')await updateDoc(ref,{status:'active',cancelledAt:null});
+    if(a==='less')await updateDoc(ref,{rooms:Math.max(1,b.rooms-1)});
+    await loadMine();renderDel(code);
+  }catch(e){fail(e)}
+}
+function renderDel(code){
+  const box=$('delRes');if(box.dataset.c!==code)return;const b=mineData.get(code);if(!b){box.innerHTML='';return}
+  const cx=b.status==='cancelled',c=esc(code);
+  box.innerHTML=`<div class="card bk${cx?' cx':''}" style="margin-top:12px"><div><h3>${esc(hotelName(b.hotelId)||b.hotelName)}</h3><p>${esc(nice(b.checkIn))} to ${esc(nice(b.checkOut))} · ${pl(nightsOf(b),'night')} · ${pl(b.rooms,'room')}${cx?' · <b>Deleted</b>':''}</p></div><span class="code" style="font-size:15px">${c}</span><div class="acts">${cx?`<button class="btn" type="button" data-a="restore" data-c="${c}">Restore</button>`:`<button class="btn danger" type="button" data-a="cancel" data-c="${c}">Delete booking</button>${b.rooms>1?`<button class="btn" type="button" data-a="less" data-c="${c}">Remove 1 room</button>`:''}`}</div></div>`;
+  box.querySelectorAll('.acts button').forEach(x=>x.onclick=()=>act(x.dataset.a,x.dataset.c,x));
+}
+if($('find'))$('find').onclick=async()=>{
+  const c=$('codeIn').value.trim().toUpperCase();if(!c||!ready)return;
+  if(!/^[A-Z0-9]{5}$/.test(c)){$('delRes').dataset.c='';$('delRes').innerHTML='<p class="msg err" style="margin-bottom:0">Booking codes are 5 letters and numbers.</p>';return}
+  let s=null;try{s=await getDoc(doc(fs,'bookings',c))}catch(e){}
+  if(!s||!s.exists()){$('delRes').dataset.c='';$('delRes').innerHTML=`<p class="msg err" style="margin-bottom:0">No booking found with code ${esc(c)}.</p>`;return}
+  show('');mine=[c,...mine.filter(x=>x!==c)];ls.set('roomlog.mine',mine);mineData.set(c,s.data());renderMine();
+  $('delRes').dataset.c=c;renderDel(c);
+};
+
+/* report (administrators only; the database refuses the full list to everyone else) */
+function agg(year){
+  const hs=new Map(),cell=(h,m)=>{if(!hs.has(h))hs.set(h,Array.from({length:12},()=>({rn:0,r:0,b:0})));return hs.get(h)[m]};
+  let cancelled=0;
+  for(const b of allBookings.values()){
+    if(b.status==='cancelled'){if(b.checkIn.startsWith(year))cancelled++;continue}
+    const ci=new Date(ut(b.checkIn));
+    if(ci.getUTCFullYear()==year){const c=cell(b.hotelId,ci.getUTCMonth());c.b++;c.r+=b.rooms}
+    for(let t=ut(b.checkIn);t<ut(b.checkOut);t+=DAY){const d=new Date(t);if(d.getUTCFullYear()==year)cell(b.hotelId,d.getUTCMonth()).rn+=b.rooms}
+  }
+  const nm=id=>hotelName(id)||([...allBookings.values()].find(b=>b.hotelId===id)||{}).hotelName||'Unknown hotel';
+  return{hs:[...hs.entries()].map(([id,v])=>[nm(id),v]).sort((a,b)=>a[0].localeCompare(b[0])),cancelled};
+}
+function tableData(){
+  const y=+$('yr').value,m=$('ms').value,{hs}=agg(y);
+  const head=['Month',...hs.map(h=>h[0]),'Total'];
+  const body=MON.map((mn,i)=>{const v=hs.map(h=>h[1][i][m]);return[mn,...v,v.reduce((a,b)=>a+b,0)]});
+  const foot=['Total',...hs.map(h=>h[1].reduce((a,c)=>a+c[m],0))];foot.push(foot.slice(1).reduce((a,b)=>a+b,0));
+  return{head,body,foot};
+}
+function renderReport(){
+  if(!isAdmin)return;
+  const years=new Set([today.getUTCFullYear()]);for(const b of allBookings.values()){years.add(+b.checkIn.slice(0,4));years.add(+b.checkOut.slice(0,4))}
+  const cur=$('yr').value||String(today.getUTCFullYear());
+  $('yr').innerHTML=[...years].sort((a,b)=>b-a).map(y=>`<option${String(y)===cur?' selected':''}>${y}</option>`).join('');
+  const y=+$('yr').value,{hs,cancelled}=agg(y),tot=k=>hs.reduce((a,h)=>a+h[1].reduce((s,c)=>s+c[k],0),0);
+  const top=hs.map(h=>[h[0],h[1].reduce((s,c)=>s+c.rn,0)]).sort((a,b)=>b[1]-a[1])[0];
+  $('repTitle').textContent=top&&top[1]?`${y}: ${pl(tot('rn'),'room-night')}, most at ${top[0]}`:`${y}: no bookings logged yet`;
+  $('figs').innerHTML=[['b','Bookings'],['rn','Room-nights']].map(([k,l])=>`<div class="fig"><b>${tot(k)}</b><span>${l}</span></div>`).join('')+`<div class="fig"><b>${cancelled}</b><span>Cancelled</span></div>`;
+  const {head,body,foot}=tableData(),max=Math.max(1,...body.flatMap(r=>r.slice(1,-1)));
+  const td=v=>`<td style="${v?`background:color-mix(in srgb,var(--blue) ${Math.round(8+50*v/max)}%,transparent)`:'color:var(--mut)'}">${v||'–'}</td>`;
+  $('grid').innerHTML=`<thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body.map(r=>`<tr><td>${r[0]}</td>${r.slice(1,-1).map(td).join('')}<td><b>${r.at(-1)||'–'}</b></td></tr>`).join('')}</tbody><tfoot><tr>${foot.map((v,i)=>`<td>${i?v:'Total'}</td>`).join('')}</tr></tfoot>`;
+  const byH=new Map();
+  for(const b of allBookings.values())if(b.status!=='cancelled'&&(b.ratings||b.comment)&&(b.checkIn.startsWith(y)||b.checkOut.startsWith(y))){const k=hotelName(b.hotelId)||b.hotelName;if(!byH.has(k))byH.set(k,[]);byH.get(k).push(b)}
+  $('fb').innerHTML=byH.size?[...byH.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([h,l])=>{const r=l.filter(b=>b.rating),av=r.length?avg(r.map(b=>b.rating)):0;
+    const cats=CATS.map(([k,lbl])=>{const v=l.map(b=>b.ratings&&b.ratings[k]).filter(Boolean);return v.length?`${lbl.replace(/ \(.*\)/,'')} <b>${avg(v).toFixed(1)}</b>`:''}).filter(Boolean);
+    return `<div class="card"><h3 style="margin:0;font:600 17px Inter,sans-serif">${esc(h)}</h3><p class="sum" style="margin:4px 0 0">${r.length?`<span style="color:#f2a900">${'★'.repeat(Math.round(av))}</span> <b style="color:var(--ink)">${av.toFixed(1)}</b> average across categories, from ${pl(r.length,'stay')}`:'No ratings yet'}</p>${cats.length?`<p class="catline">${cats.join(' · ')}</p>`:''}${l.filter(b=>b.comment).sort((a,b)=>b.checkIn.localeCompare(a.checkIn)).map(b=>`<q>${esc(b.comment)}<span class="note" style="display:block;margin:2px 0 0">${MON[new Date(ut(b.checkIn)).getUTCMonth()]} ${b.checkIn.slice(0,4)}</span></q>`).join('')}</div>`}).join('')
+    :`<p class="sum">No ratings for ${y} yet.</p>`;
+}
+$('yr').onchange=renderReport;$('ms').onchange=renderReport;
+const csv=rows=>rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+text],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+$('dlGrid').onclick=()=>{const t=tableData();download(`gatwick-hotel-bookings-${$('yr').value}-${$('ms').selectedOptions[0].text.toLowerCase()}.csv`,csv([t.head,...t.body,t.foot]))};
+$('dlAll').onclick=()=>download('gatwick-hotel-bookings-all-bookings.csv',csv([['Code','Hotel','Check in','Check out','Nights','Rooms','Room-nights','Status','Average rating',...CATS.map(c=>c[1]),'Comment','Logged at'],...[...allBookings.values()].sort((a,b)=>a.checkIn.localeCompare(b.checkIn)).map(b=>[b.code,hotelName(b.hotelId)||b.hotelName,b.checkIn,b.checkOut,nightsOf(b),b.rooms,nightsOf(b)*b.rooms,b.status,b.rating||'',...CATS.map(c=>b.ratings&&b.ratings[c[0]]||''),b.comment||'',b.loggedAt||''])]));
+
+/* manage hotels (administrators only; the database refuses hotel changes from everyone else) */
+function renderHotelAdmin(){
+  if(!isAdmin)return;
+  const hs=[...hotels].sort((a,b)=>(a.active===false)-(b.active===false)||a.name.localeCompare(b.name));
+  $('hlist').innerHTML=hs.length?hs.map(h=>`<div class="hrow"><input type="text" value="${esc(h.name)}" maxlength="80" data-id="${esc(h.id)}" aria-label="Hotel name"${h.active===false?' style="opacity:.6"':''}><button class="btn" type="button" data-ren="${esc(h.id)}">Save</button><button class="btn" type="button" data-tog="${esc(h.id)}">${h.active===false?'Show':'Hide'}</button></div>`).join(''):'<p class="sum">No hotels yet.</p>';
+  $('hlist').querySelectorAll('[data-ren]').forEach(b=>b.onclick=async()=>{const v=$('hlist').querySelector(`input[data-id="${CSS.escape(b.dataset.ren)}"]`).value.trim().replace(/\s+/g,' ');if(!v)return;try{await updateDoc(doc(fs,'hotels',b.dataset.ren),{name:v});show('Hotel renamed.')}catch(e){fail(e)}});
+  $('hlist').querySelectorAll('[data-tog]').forEach(b=>b.onclick=async()=>{const h=hotels.find(x=>x.id===b.dataset.tog);try{await updateDoc(doc(fs,'hotels',h.id),{active:h.active===false})}catch(e){fail(e)}});
+}
+$('saveHotel').onclick=async()=>{
+  const name=$('newHotel').value.trim().replace(/\s+/g,' ');if(!name||!isAdmin)return;
+  if(hotels.some(h=>h.name.toLowerCase()===name.toLowerCase())){show('That hotel is already on the list.',true);return}
+  try{await setDoc(doc(collection(fs,'hotels')),{name,active:true});$('newHotel').value='';show('Hotel added.')}catch(e){fail(e)}
+};
+
+/* administrator sign-in */
+function renderAdminBar(user){
+  const bar=$('adminBar');
+  if(user&&!user.isAnonymous){
+    bar.innerHTML=isAdmin?`Signed in as an administrator. <button class="link" type="button" id="adminOut">Sign out</button>`
+      :`This Google account isn't an administrator yet. Its ID is <code style="user-select:all;overflow-wrap:anywhere">${esc(user.uid)}</code>; the person who set up the app can add it. <button class="link" type="button" id="adminOut">Sign out</button>`;
+    $('adminOut').onclick=async()=>{await signOut(auth);location.reload()};
+  }else{
+    bar.innerHTML='<a class="link" href="hotels.html" id="hotelInfo">Hotel information</a><button class="link" id="adminIn" type="button">Administrator sign-in</button>';
+    $('adminIn').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){if(e&&e.code!=='auth/popup-closed-by-user')show('Sign-in did not work. Allow pop-ups for this page and try again.',true)}};
+  }
+}
+
+/* boot */
+if(!firebaseConfig||!firebaseConfig.apiKey||/PASTE/i.test(firebaseConfig.apiKey)){
+  show('This copy is not connected to a database yet. Follow the setup guide to add your Firebase details to firebase-config.js.',true);
+  $('hotelPick').innerHTML='';calc();
+}else{
+  const app=initializeApp(firebaseConfig);auth=getAuth(app);fs=getFirestore(app);
+  let hotelsUnsub=null;
+  onAuthStateChanged(auth,async user=>{
+    if(!user){try{await signInAnonymously(auth)}catch(e){show('Could not connect. Check your signal and reload.',true)}return}
+    isAdmin=false;
+    if(!user.isAnonymous){try{isAdmin=(await getDoc(doc(fs,'admins',user.uid))).exists()}catch(e){}}
+    ready=true;$('nav').classList.add('hide');$('v-log').classList.toggle('hide',isAdmin);$('v-rep').classList.toggle('hide',!isAdmin);renderAdminBar(user);
+    if(hotelsUnsub)hotelsUnsub();
+    hotelsUnsub=onSnapshot(collection(fs,'hotels'),s=>{hotels=s.docs.map(d=>({id:d.id,...d.data()}));renderHotels();renderMine()},e=>fail(e));
+    if(unsubAll){unsubAll();unsubAll=null}
+    if(isAdmin)unsubAll=onSnapshot(collection(fs,'bookings'),s=>{allBookings=new Map(s.docs.map(d=>[d.id,d.data()]));if(!$('v-rep').classList.contains('hide'))renderReport()},e=>fail(e));
+    if(isAdmin)renderReport();
+    calc();loadMine();
+  });
+}
+</script>
+</body>
+</html>
