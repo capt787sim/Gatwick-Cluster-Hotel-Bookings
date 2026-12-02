@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gatwick Cluster Hotel Bookings</title>
 <meta name="description" content="Anonymous team tally of hotel bookings.">
-<meta name="version" content="1.0">
+<meta name="version" content="1.1">
 <meta name="theme-color" content="#1240e0">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
@@ -125,7 +125,7 @@ h1{font-size:clamp(19px,5.2vw,30px);margin:0 0 6px}
 #navgap{height:2px!important}
 main{padding-block:6px 16px}
 .panel{padding:8px 12px;margin-bottom:6px}
-.ph{font-size:17px;margin:0 0 6px}
+.ph{font-size:15.5px;margin:0 0 6px;letter-spacing:-.01em}
 .ph .opt{font:400 13px Inter,sans-serif}
 .hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .hgrid .sum{grid-column:1/-1}
@@ -167,18 +167,19 @@ main{padding-block:6px 16px}
   <section id="v-log">
     <form id="f" novalidate>
     <div class="card zone panel">
-      <h2 class="ph">1. Log your booking</h2>
+      <h2 class="ph">1. Select your hotel</h2>
       <div class="hgrid" id="hotelPick" role="radiogroup" aria-label="Hotel"><span class="sum">Loading hotels…</span></div>
       <input type="hidden" id="ci"><input type="hidden" id="co">
+      <h2 class="ph" style="margin-top:12px">2. Select your check-in and check-out dates</h2>
       <div id="cal" class="cal"></div>
       <div class="nights" id="nights" aria-live="polite"></div>
     </div>
     <div class="card zone panel">
-      <h2 class="ph">2. Rate your booking <span class="opt">(rate any that apply)</span></h2>
+      <h2 class="ph">3. Rate your booking <span class="opt">(rate any that apply)</span></h2>
       <div id="rateBox"></div>
       <input type="text" id="cm" maxlength="300" autocomplete="off" placeholder="Add any comments you wish to make" aria-label="Comments">
     </div>
-    <div class="btnrow"><button class="go" id="save" type="submit" disabled>3. Save your booking</button><button type="button" class="btn" id="reset">Cancel</button></div>
+    <div class="btnrow"><button class="go" id="save" type="submit" disabled>4. Save your booking</button><button type="button" class="btn" id="reset">Cancel</button></div>
     </form>
     <div id="done" class="msg hide" aria-live="polite"></div>
 
@@ -233,7 +234,7 @@ main{padding-block:6px 16px}
 <footer class="pad"><div class="wrap" id="adminBar">
   <a class="link" href="hotels.html" id="hotelInfo" target="_blank" rel="noopener">Hotel information</a><button class="link" id="adminIn" type="button">Administrator sign-in</button>
 </div>
-<div class="wrap" style="font-size:12px;color:var(--mut);margin-top:6px">App version 1.0</div></footer>
+<div class="wrap" style="font-size:12px;color:var(--mut);margin-top:6px">App version 1.1</div></footer>
 
 <script type="module">
 import { firebaseConfig } from './firebase-config.js';
@@ -305,8 +306,8 @@ function pick(s){
 function calc(){
   dateBtns();
   const ci=$('ci').value,co=$('co').value;let ok=true,nt='',bad=false;
-  if(!ci){ok=false;nt='Tap your check-in and check-out dates on the calendar'}
-  else if(!co){ok=false;nt='Now tap your check-out date'}
+  if(!ci){ok=false;nt=''}
+  else if(!co){ok=false;nt=''}
   else{const n=nightsOf({checkIn:ci,checkOut:co});
     if(n<1){ok=false;bad=true;nt='Check out must be after check in'}
     else nt=fmtBtn(ci)+' to '+fmtBtn(co)+' · '+pl(n,'night')+(n>30?' (long stay, please check)':'');}
@@ -493,13 +494,14 @@ $('saveHotel').onclick=async()=>{
 const SHEET=/^HOTAC[ _-]*LGW[ _-]*(?:VERSION[ _-]*|V)(\d+(?:\.\d+)*)\.pdf$/i;
 const vcmp=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 const ghRepo=()=>{const h=location.hostname;if(!h.endsWith('.github.io'))return null;const repo=location.pathname.split('/').filter(Boolean)[0];return repo?{owner:h.split('.')[0],repo}:null};
-let sheetFiles=[],sheetLowOk='';
+let sheetFiles=[],sheetLowOk='',sheetHref='hotels.html';
+function setSheetLink(){if(sheetFiles.length){sheetHref=encodeURIComponent(sheetFiles[sheetFiles.length-1]);const a=$('hotelInfo');if(a)a.href=sheetHref}}
 async function loadSheets(){
   const r=ghRepo(),el=$('sheetNow');
-  if(!r){el.textContent='Uploading works only on the live site (your github.io address).';return}
+  if(!r){if(el)el.textContent='Uploading works only on the live site (your github.io address).';return}
   try{const res=await fetch(`https://api.github.com/repos/${r.owner}/${r.repo}/contents/`,{headers:{Accept:'application/vnd.github+json'}});if(!res.ok)throw 0;
     sheetFiles=(await res.json()).map(f=>f.name).filter(n=>SHEET.test(n)).sort((a,b)=>vcmp(a.match(SHEET)[1],b.match(SHEET)[1]));
-    el.textContent=sheetFiles.length?'Current sheet: '+sheetFiles[sheetFiles.length-1]:'No hotel sheet uploaded yet.';
+    setSheetLink();if(el)el.textContent=sheetFiles.length?'Current sheet: '+sheetFiles[sheetFiles.length-1]:'No hotel sheet uploaded yet.';
   }catch(e){el.textContent='Couldn’t check GitHub for the current sheet just now.'}
 }
 const sheetNameFor=v=>`HOTAC LGW VERSION ${v}.pdf`;
@@ -541,12 +543,13 @@ function renderAdminBar(user){
       :`This Google account isn't an administrator yet. Its ID is <code style="user-select:all;overflow-wrap:anywhere">${esc(user.uid)}</code>; the person who set up the app can add it. <button class="link" type="button" id="adminOut">Sign out</button>`;
     $('adminOut').onclick=async()=>{await signOut(auth);location.reload()};
   }else{
-    bar.innerHTML='<a class="link" href="hotels.html" id="hotelInfo" target="_blank" rel="noopener">Hotel information</a><button class="link" id="adminIn" type="button">Administrator sign-in</button>';
+    bar.innerHTML='<a class="link" href="'+esc(sheetHref)+'" id="hotelInfo" target="_blank" rel="noopener">Hotel information</a><button class="link" id="adminIn" type="button">Administrator sign-in</button>';
     $('adminIn').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){if(e&&e.code!=='auth/popup-closed-by-user')show('Sign-in did not work. Allow pop-ups for this page and try again.',true)}};
   }
 }
 
 /* boot */
+loadSheets();
 if(!firebaseConfig||!firebaseConfig.apiKey||/PASTE/i.test(firebaseConfig.apiKey)){
   show('This copy is not connected to a database yet. Follow the setup guide to add your Firebase details to firebase-config.js.',true);
   $('hotelPick').innerHTML='';calc();
