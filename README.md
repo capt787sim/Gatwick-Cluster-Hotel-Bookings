@@ -1,7 +1,5 @@
 # Gatwick Cluster Hotel Bookings
 
-**Version 1.0** (2 December 2026). The version number is also shown at the bottom of the app.
-
 An anonymous team tally of hotel bookings. Colleagues log hotel, rooms and dates without signing in; administrators sign in with Google to see the report and manage hotels. Hosted on GitHub Pages, with data in Google Firebase (Firestore).
 
 ## Setup in short
@@ -17,7 +15,3 @@ An anonymous team tally of hotel bookings. Colleagues log hotel, rooms and dates
 9. **Report → Manage hotels**: add the hotels.
 
 The values in `firebase-config.js` are not secret. The security rules stop anyone who isn't an administrator from listing bookings or changing hotels.
-
-## Version history
-
-- **1.0** (2 Dec 2026): first release. One-screen booking form (hotel, dates, ratings, comments), administrator report, hotel management, hotel sheet link and upload.

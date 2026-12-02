@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gatwick Cluster Hotel Bookings</title>
 <meta name="description" content="Anonymous team tally of hotel bookings.">
-<meta name="version" content="1.0">
 <meta name="theme-color" content="#1240e0">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
@@ -45,7 +44,7 @@ label.f,.f{display:block;font-weight:600;font-size:15px;margin:16px 0 8px}
 .chip input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
 .chip input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
 .dates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-input[type=text],input[type=password],select{width:100%;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+input[type=text],select{width:100%;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .step{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
 .step button{width:48px;height:46px;border:0;background:var(--zone);color:var(--ink);font:600 22px Inter,sans-serif;cursor:pointer}
@@ -203,37 +202,12 @@ main{padding-block:6px 16px}
       <div class="row"><input type="text" id="newHotel" placeholder="Hotel name and town" maxlength="80" style="flex:1 1 14em"><button type="button" class="btn" id="saveHotel">Add</button></div>
       <p class="note">Hidden hotels stay in past reports but no longer appear on the booking form. Renaming a hotel updates every report.</p>
     </div>
-    <h2 style="margin-top:28px">Hotel information sheet</h2>
-    <div class="card zone">
-      <p class="sum" id="sheetNow" style="margin:0">Checking the current sheet…</p>
-      <label class="f" for="sheetFile">1. Choose the new PDF</label>
-      <input type="file" id="sheetFile" accept="application/pdf,.pdf" style="max-width:100%">
-      <label class="f" for="sheetVer">2. Version number</label>
-      <input type="text" id="sheetVer" inputmode="decimal" autocomplete="off" placeholder="e.g. 9.0" style="max-width:10em">
-      <p class="note" id="sheetName" style="margin-top:6px"></p>
-      <label class="f" for="ghToken">3. GitHub upload key</label>
-      <input type="password" id="ghToken" autocomplete="off" spellcheck="false" placeholder="Paste your key (starts github_pat_)">
-      <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" id="ghRemember"> Remember the key on this device</label>
-      <details class="note" style="margin-top:10px"><summary style="cursor:pointer;color:var(--blue);font-weight:600">How to get an upload key (once a year)</summary>
-        <ol style="padding-left:18px;margin:6px 0 0">
-          <li>On github.com, click your profile picture (top right), then <b>Settings</b>.</li>
-          <li>At the bottom of the left-hand menu, click <b>Developer settings</b>, then <b>Personal access tokens</b>, then <b>Fine-grained tokens</b>, then <b>Generate new token</b>.</li>
-          <li>Name it <b>Hotel sheet uploads</b>. Set the expiry to up to a year.</li>
-          <li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick this app's repository.</li>
-          <li>Under <b>Permissions</b>, find <b>Contents</b> and set it to <b>Read and write</b>.</li>
-          <li>Click <b>Generate token</b> and copy it (it starts github_pat_). GitHub only shows it once.</li>
-        </ol>
-      </details>
-      <button class="btn" type="button" id="sheetUp" style="margin-top:12px">4. Upload to GitHub</button>
-      <p class="msg hide" id="sheetMsg" aria-live="polite"></p>
-    </div>
   </section>
 </div></main>
 
 <footer class="pad"><div class="wrap" id="adminBar">
-  <a class="link" href="hotels.html" id="hotelInfo" target="_blank" rel="noopener">Hotel information</a><button class="link" id="adminIn" type="button">Administrator sign-in</button>
-</div>
-<div class="wrap" style="font-size:12px;color:var(--mut);margin-top:6px">App version 1.0</div></footer>
+  <a class="link" href="hotels.html" id="hotelInfo">Hotel information</a><button class="link" id="adminIn" type="button">Administrator sign-in</button>
+</div></footer>
 
 <script type="module">
 import { firebaseConfig } from './firebase-config.js';
@@ -489,50 +463,6 @@ $('saveHotel').onclick=async()=>{
   try{await setDoc(doc(collection(fs,'hotels')),{name,active:true});$('newHotel').value='';show('Hotel added.')}catch(e){fail(e)}
 };
 
-/* hotel sheet upload (administrators): sends the PDF straight to the GitHub repository */
-const SHEET=/^HOTAC[ _-]*LGW[ _-]*(?:VERSION[ _-]*|V)(\d+(?:\.\d+)*)\.pdf$/i;
-const vcmp=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
-const ghRepo=()=>{const h=location.hostname;if(!h.endsWith('.github.io'))return null;const repo=location.pathname.split('/').filter(Boolean)[0];return repo?{owner:h.split('.')[0],repo}:null};
-let sheetFiles=[],sheetLowOk='';
-async function loadSheets(){
-  const r=ghRepo(),el=$('sheetNow');
-  if(!r){el.textContent='Uploading works only on the live site (your github.io address).';return}
-  try{const res=await fetch(`https://api.github.com/repos/${r.owner}/${r.repo}/contents/`,{headers:{Accept:'application/vnd.github+json'}});if(!res.ok)throw 0;
-    sheetFiles=(await res.json()).map(f=>f.name).filter(n=>SHEET.test(n)).sort((a,b)=>vcmp(a.match(SHEET)[1],b.match(SHEET)[1]));
-    el.textContent=sheetFiles.length?'Current sheet: '+sheetFiles[sheetFiles.length-1]:'No hotel sheet uploaded yet.';
-  }catch(e){el.textContent='Couldn’t check GitHub for the current sheet just now.'}
-}
-const sheetNameFor=v=>`HOTAC LGW VERSION ${v}.pdf`;
-function sheetPreview(){const v=$('sheetVer').value.trim();$('sheetName').textContent=/^\d+(\.\d+)*$/.test(v)?'It will be saved as: '+sheetNameFor(v):''}
-$('sheetFile').onchange=()=>{const f=$('sheetFile').files[0];const m=f&&f.name.match(SHEET);if(m)$('sheetVer').value=m[1];sheetPreview()};
-$('sheetVer').oninput=()=>{sheetLowOk='';sheetPreview()};
-try{const k=localStorage.getItem('roomlog.ghkey');if(k){$('ghToken').value=k;$('ghRemember').checked=true}}catch(e){}
-$('sheetUp').onclick=async()=>{
-  const r=ghRepo(),f=$('sheetFile').files[0],v=$('sheetVer').value.trim(),tok=$('ghToken').value.trim(),m=$('sheetMsg');
-  const say=(t,err)=>{m.textContent=t;m.className='msg'+(err?' err':'')};
-  if(!r)return say('This works only on the live site (your github.io address).',true);
-  if(!f)return say('Choose the PDF first.',true);
-  if(!/\.pdf$/i.test(f.name))return say('That isn’t a PDF file.',true);
-  if(!/^\d+(\.\d+)*$/.test(v))return say('Enter a version number such as 9.0.',true);
-  if(!tok)return say('Paste your GitHub upload key.',true);
-  if(f.size>25e6)return say('That file is over 25 MB, which is too big to upload this way.',true);
-  if(sheetFiles.some(n=>vcmp(n.match(SHEET)[1],v)===0))return say(`Version ${v} is already on GitHub. Use a new version number.`,true);
-  const cur=sheetFiles.length?sheetFiles[sheetFiles.length-1].match(SHEET)[1]:null;
-  if(cur&&vcmp(v,cur)<0&&sheetLowOk!==v){sheetLowOk=v;return say(`Version ${v} is lower than the current one (${cur}), and the app always opens the highest number. Tap Upload again if you still want to add it.`,true)}
-  try{if($('ghRemember').checked)localStorage.setItem('roomlog.ghkey',tok);else localStorage.removeItem('roomlog.ghkey')}catch(e){}
-  const name=sheetNameFor(v);$('sheetUp').disabled=true;say('Uploading '+name+'…');
-  try{
-    const b64=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=no;fr.readAsDataURL(f)});
-    const res=await fetch(`https://api.github.com/repos/${r.owner}/${r.repo}/contents/${encodeURIComponent(name)}`,{method:'PUT',headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'},body:JSON.stringify({message:'Add '+name,content:b64})});
-    if(res.ok){say(`Uploaded ${name}. The Hotel information link will open it once GitHub has republished the site, usually within a couple of minutes.`);$('sheetFile').value='';$('sheetVer').value='';sheetPreview();loadSheets()}
-    else if(res.status===401)say('GitHub didn’t accept the upload key. Check it was pasted in full and hasn’t expired.',true);
-    else if(res.status===403||res.status===404)say('The upload key isn’t allowed to change this repository. It needs Contents set to Read and write, for this repository.',true);
-    else if(res.status===422)say('GitHub refused the file. A file with that name may already exist.',true);
-    else say('The upload didn’t work (GitHub said '+res.status+'). Try again in a few minutes.',true);
-  }catch(e){say('Couldn’t reach GitHub. Check your connection and try again.',true)}
-  $('sheetUp').disabled=false;
-};
-
 /* administrator sign-in */
 function renderAdminBar(user){
   const bar=$('adminBar');
@@ -541,7 +471,7 @@ function renderAdminBar(user){
       :`This Google account isn't an administrator yet. Its ID is <code style="user-select:all;overflow-wrap:anywhere">${esc(user.uid)}</code>; the person who set up the app can add it. <button class="link" type="button" id="adminOut">Sign out</button>`;
     $('adminOut').onclick=async()=>{await signOut(auth);location.reload()};
   }else{
-    bar.innerHTML='<a class="link" href="hotels.html" id="hotelInfo" target="_blank" rel="noopener">Hotel information</a><button class="link" id="adminIn" type="button">Administrator sign-in</button>';
+    bar.innerHTML='<a class="link" href="hotels.html" id="hotelInfo">Hotel information</a><button class="link" id="adminIn" type="button">Administrator sign-in</button>';
     $('adminIn').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){if(e&&e.code!=='auth/popup-closed-by-user')show('Sign-in did not work. Allow pop-ups for this page and try again.',true)}};
   }
 }
@@ -562,7 +492,7 @@ if(!firebaseConfig||!firebaseConfig.apiKey||/PASTE/i.test(firebaseConfig.apiKey)
     hotelsUnsub=onSnapshot(collection(fs,'hotels'),s=>{hotels=s.docs.map(d=>({id:d.id,...d.data()}));renderHotels();renderMine()},e=>fail(e));
     if(unsubAll){unsubAll();unsubAll=null}
     if(isAdmin)unsubAll=onSnapshot(collection(fs,'bookings'),s=>{allBookings=new Map(s.docs.map(d=>[d.id,d.data()]));if(!$('v-rep').classList.contains('hide'))renderReport()},e=>fail(e));
-    if(isAdmin){renderReport();loadSheets()}
+    if(isAdmin)renderReport();
     calc();loadMine();
   });
 }

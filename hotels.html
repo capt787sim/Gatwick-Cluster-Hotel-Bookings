@@ -7,55 +7,36 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1240e0">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#eef1fb);--mut:light-dark(#555b6b,#a3aac0);--blue:light-dark(#1240e0,#6f8dff);--zone:light-dark(#eef2ff,#141a33)}
+*{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:16px/1.5 system-ui,sans-serif;padding:max(24px,env(safe-area-inset-top,0px)) max(5vw,16px) 24px}
-.box{max-width:520px;margin:10vh auto 0;background:var(--zone);border-radius:14px;padding:20px}
-h1{font-size:20px;margin:0 0 8px}
-p{margin:0 0 10px}
-a{color:var(--blue);overflow-wrap:anywhere}
-.mut{color:var(--mut);font-size:14px}
+body{font:16px/1.5 Inter,system-ui,sans-serif}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto}
+header{background:#1240e0;color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:12px}
+h1{font:600 clamp(20px,5.6vw,30px)/1.1 "Space Grotesk",sans-serif;letter-spacing:-.02em;margin:0}
+main{padding-block:14px calc(env(safe-area-inset-bottom,0px) + 24px)}
+a{color:var(--blue)}
+.list{display:grid;gap:10px;margin-top:12px}
+.card{background:var(--zone);border-radius:14px;padding:14px}
+h2{font:600 18px "Space Grotesk",sans-serif;margin:0 0 6px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:0;font-size:15px}
+dt{color:var(--mut)}dd{margin:0}
 </style>
 </head>
 <body>
-<div class="box">
-  <h1>Hotel information</h1>
-  <p id="msg">Opening the latest hotel sheet…</p>
-  <p id="links"></p>
-  <p class="mut"><a href="./">Back to Gatwick Cluster Hotel Bookings</a></p>
-</div>
+<header class="pad"><div class="wrap"><h1>Hotel information</h1></div></header>
+<main class="pad"><div class="wrap">
+  <a href="./">&larr; Back to Gatwick Cluster Hotel Bookings</a>
+  <div class="list" id="list"></div>
+</div></main>
 <script>
-/*
-  Opens the newest hotel sheet automatically.
-  To publish a new version, upload the PDF to the same GitHub repository,
-  named like "HOTAC LGW VERSION 9.0.pdf". Nothing in this file needs changing.
-  Older versions can stay in the repository as a record; the highest number wins.
-*/
-const FALLBACK = 'HOTAC LGW VERSION 8.0.pdf';   // used only if GitHub can't be asked
-const PATTERN = /^HOTAC[ _-]*LGW[ _-]*(?:VERSION[ _-]*|V)(\d+(?:\.\d+)*)\.pdf$/i;
-
-const msg = document.getElementById('msg'), links = document.getElementById('links');
-const cmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number);
-  for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
-const open = name => location.replace(encodeURIComponent(name));
-const showLink = (name, note) => { msg.textContent = note; const a = document.createElement('a'); a.href = encodeURIComponent(name); a.textContent = 'Open ' + name; links.replaceChildren(a); };
-
-(async () => {
-  try {
-    const user = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : null;
-    const repo = location.pathname.split('/').filter(Boolean)[0];
-    if (!user || !repo) throw new Error('not on GitHub Pages');
-    const res = await fetch(`https://api.github.com/repos/${user}/${repo}/contents/`, { headers: { Accept: 'application/vnd.github+json' } });
-    if (!res.ok) throw new Error('GitHub said ' + res.status);
-    const files = (await res.json()).map(f => f.name).filter(n => PATTERN.test(n));
-    if (!files.length) throw new Error('no hotel sheet found');
-    files.sort((a, b) => cmp(a.match(PATTERN)[1], b.match(PATTERN)[1]));
-    open(files[files.length - 1]);
-  } catch (e) {
-    showLink(FALLBACK, 'Couldn’t check for the newest version just now, so here is the last known one:');
-  }
-})();
+// Placeholder page: replace "To be added" with each hotel's details.
+const hotels=['Courtyard by Marriott','Crowne Plaza','Hilton','Holiday Inn','Radisson RED','Travelodge'];
+const fields=['Address','Phone','Parking','Breakfast','Notes'];
+document.getElementById('list').innerHTML=hotels.map(h=>`<section class="card"><h2>${h}</h2><dl>${fields.map(f=>`<dt>${f}</dt><dd>To be added</dd>`).join('')}</dl></section>`).join('');
 </script>
 </body>
 </html>
