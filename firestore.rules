@@ -52,11 +52,6 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
-    // Shared settings for administrators only (the GitHub upload key).
-    match /config/{docId} {
-      allow read, write: if isAdmin();
-    }
-
     match /hotels/{hotelId} {
       allow read: if signedIn();
       allow create, update: if isAdmin()

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gatwick Cluster Hotel Bookings</title>
 <meta name="description" content="Anonymous team tally of hotel bookings.">
-<meta name="version" content="1.6">
-<meta name="theme-color" content="#FF6600">
+<meta name="version" content="1.1">
+<meta name="theme-color" content="#1240e0">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#eef1fb);--mut:light-dark(#555b6b,#a3aac0);--blue:light-dark(#1240e0,#6f8dff);--strip:#FF6600;--zone:light-dark(#eef2ff,#141a33);--tint:light-dark(#ffeadb,#2e1b0d);--line:light-dark(#d5dbee,#2a3256);--warn:light-dark(#b42318,#ff8a80)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#eef1fb);--mut:light-dark(#555b6b,#a3aac0);--blue:light-dark(#1240e0,#6f8dff);--strip:#1240e0;--zone:light-dark(#eef2ff,#141a33);--line:light-dark(#d5dbee,#2a3256);--warn:light-dark(#b42318,#ff8a80)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
@@ -98,7 +98,9 @@ textarea{width:100%;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:v
 .calg button.s,.calg button.e{background:var(--blue);color:#fff;font-weight:700}
 .calg button.s{border-radius:10px 0 0 10px}.calg button.e{border-radius:0 10px 10px 0}
 .calg button.s:not(.hasr){border-radius:10px}
-.calg button.t{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;font-weight:700}
+.calg button.t{background:color-mix(in srgb,var(--blue) 30%,transparent);border-radius:8px;font-weight:700}
+.calg button.t.s,.calg button.t.e{background:var(--blue)}
+.calg button.t.r{border-radius:0}
 .nights{margin-top:10px;font:600 20px/1.2 "Space Grotesk",sans-serif;color:var(--blue)}
 .nights.bad{color:var(--warn);font:500 15px Inter,sans-serif}
 .cats{border:1px solid var(--line);border-radius:12px;padding:4px 12px;background:var(--bg)}
@@ -119,17 +121,10 @@ textarea{width:100%;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:v
 /* one-screen phone layout */
 header{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
 h1{font-size:clamp(19px,5.2vw,30px);margin:0 0 6px}
-.sub{display:block;margin:-2px 0 8px;font-size:13px;line-height:1.35;font-weight:500}
+.sub{display:block;margin:-2px 0 8px;font-size:13px;line-height:1.35;opacity:.92}
 #navgap{height:2px!important}
 main{padding-block:6px 16px}
-.panel{padding:8px 12px;margin-bottom:6px;background:var(--tint);color:var(--ink)}
-.panel .nights{color:var(--ink)}
-.panel .nights.bad{color:var(--warn)}
-#done{background:var(--tint);color:var(--ink)}
-.hgrid .chip span{color:var(--ink)}
-.hgrid .chip input:checked+span{color:#fff}
-.cal{color:var(--ink)}
-.rgrid{background:var(--bg);color:var(--ink);border-radius:12px;padding:6px 10px}
+.panel{padding:8px 12px;margin-bottom:6px}
 .ph{font-size:15.5px;margin:0 0 6px;letter-spacing:-.01em}
 .ph .opt{font:400 13px Inter,sans-serif}
 .hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -153,16 +148,12 @@ main{padding-block:6px 16px}
 #done{margin-top:10px}
 #adminBar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 #cm{display:block;width:100%;margin-top:8px;min-height:38px;padding:6px 10px;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px}
-#cm::placeholder{font-size:14px}
-.logbtn{display:block;width:100%;margin:0;padding:10px 14px;border:0;border-radius:14px;background:var(--tint);color:var(--ink);font:600 15.5px/1.2 "Space Grotesk",sans-serif;letter-spacing:-.01em;text-align:left;cursor:pointer;box-shadow:none}
-.logbtn:disabled{cursor:default}
-.logbtn:not(:disabled):active{transform:translateY(1px)}
 </style>
 </head>
 <body>
 <header class="pad"><div class="wrap">
   <h1>Gatwick Cluster Hotel Bookings</h1>
-  <p class="sub">Keeping a record of our bookings helps us negotiate the best deals for you. Please log your booking below and rate your stay. No personal data is recorded.</p>
+  <p class="sub">We want to record how many bookings we are making. This will help us negotiate the best rates. Please log your booking below, then rate it and add any comments about your stay.</p>
   <nav role="tablist" id="nav" class="hide">
     <button role="tab" aria-selected="true" data-v="log">Log a stay</button>
     <button role="tab" aria-selected="false" data-v="rep">Report</button>
@@ -179,18 +170,16 @@ main{padding-block:6px 16px}
       <h2 class="ph">1. Select your hotel</h2>
       <div class="hgrid" id="hotelPick" role="radiogroup" aria-label="Hotel"><span class="sum">Loading hotels…</span></div>
       <input type="hidden" id="ci"><input type="hidden" id="co">
-    </div>
-    <div class="card zone panel">
-      <h2 class="ph">2. Select your check-in and check-out dates</h2>
+      <h2 class="ph" style="margin-top:12px">2. Select your check-in and check-out dates</h2>
       <div id="cal" class="cal"></div>
       <div class="nights" id="nights" aria-live="polite"></div>
     </div>
     <div class="card zone panel">
-      <h2 class="ph">3. Rate your booking <span class="opt">(rate all that apply)</span></h2>
+      <h2 class="ph">3. Rate your booking <span class="opt">(rate any that apply)</span></h2>
       <div id="rateBox"></div>
-      <input type="text" id="cm" maxlength="300" autocomplete="off" placeholder="Add any other comments about your stay here" aria-label="Comments">
+      <input type="text" id="cm" maxlength="300" autocomplete="off" placeholder="Add any comments you wish to make" aria-label="Comments">
     </div>
-    <button class="logbtn" id="save" type="submit">4. Tap to Log your Booking</button>
+    <div class="btnrow"><button class="go" id="save" type="submit" disabled>4. Save your booking</button><button type="button" class="btn" id="reset">Cancel</button></div>
     </form>
     <div id="done" class="msg hide" aria-live="polite"></div>
 
@@ -224,9 +213,9 @@ main{padding-block:6px 16px}
       <input type="text" id="sheetVer" inputmode="decimal" autocomplete="off" placeholder="e.g. 9.0" style="max-width:10em">
       <p class="note" id="sheetName" style="margin-top:6px"></p>
       <label class="f" for="ghToken">3. GitHub upload key</label>
-      <p class="note" id="keyState" style="margin:0 0 6px"></p>
-      <div id="keyEdit" class="row"><input type="password" id="ghToken" autocomplete="off" spellcheck="false" placeholder="Paste the key (starts github_pat_)" style="flex:1 1 14em"><button class="btn" type="button" id="keySave">Save for all administrators</button></div>
-      <details class="note" style="margin-top:10px"><summary style="cursor:pointer;color:var(--blue);font-weight:600">How to make an upload key (one administrator, once a year)</summary>
+      <input type="password" id="ghToken" autocomplete="off" spellcheck="false" placeholder="Paste your key (starts github_pat_)">
+      <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" id="ghRemember"> Remember the key on this device</label>
+      <details class="note" style="margin-top:10px"><summary style="cursor:pointer;color:var(--blue);font-weight:600">How to get an upload key (once a year)</summary>
         <ol style="padding-left:18px;margin:6px 0 0">
           <li>On github.com, click your profile picture (top right), then <b>Settings</b>.</li>
           <li>At the bottom of the left-hand menu, click <b>Developer settings</b>, then <b>Personal access tokens</b>, then <b>Fine-grained tokens</b>, then <b>Generate new token</b>.</li>
@@ -245,7 +234,7 @@ main{padding-block:6px 16px}
 <footer class="pad"><div class="wrap" id="adminBar">
   <a class="link" href="hotels.html" id="hotelInfo" target="_blank" rel="noopener">Hotel information</a><button class="link" id="adminIn" type="button">Administrator sign-in</button>
 </div>
-<div class="wrap" style="font-size:12px;color:var(--mut);margin-top:6px">version 1.6</div></footer>
+<div class="wrap" style="font-size:12px;color:var(--mut);margin-top:6px">App version 1.1</div></footer>
 
 <script type="module">
 import { firebaseConfig } from './firebase-config.js';
@@ -270,7 +259,7 @@ const mkCode=()=>Array.from(crypto.getRandomValues(new Uint32Array(5)),v=>ALPH[v
 
 let fs=null,auth=null,ready=false,isAdmin=false,unsubAll=null;
 let hotels=[],allBookings=new Map(),mineData=new Map(),rooms=1;
-let mine=ls.get('roomlog.mine',[]),hotelSel=null;
+let mine=ls.get('roomlog.mine',[]),hotelSel=ls.get('roomlog.hotel',null);
 const today=new Date();today.setUTCHours(0,0,0,0);
 $('ci').value='';$('co').value='';
 
@@ -324,7 +313,7 @@ function calc(){
     else nt=fmtBtn(ci)+' to '+fmtBtn(co)+' · '+pl(n,'night')+(n>30?' (long stay, please check)':'');}
   $('nights').textContent=nt;$('nights').classList.toggle('bad',bad);$('nights').classList.toggle('hint',!ci||!co);
   if(!hotelSel||!hotels.some(h=>h.id===hotelSel&&h.active!==false))ok=false;
-  $('save').dataset.ok=(ok&&ready)?'1':'';
+  $('save').disabled=!ok||!ready;
 }
 calMonth=Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),1);drawCal();
 const setRooms=n=>{rooms=Math.min(4,Math.max(1,n));document.querySelectorAll('input[name=rooms]').forEach(i=>i.checked=+i.value===rooms)};
@@ -354,7 +343,7 @@ function rateUI(box,r,onChange){
 const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
 const meanR=r=>r?Math.round(avg(Object.values(r))*10)/10:null;
 let getRate=rateUI($('rateBox'));
-if($('reset'))$('reset').onclick=()=>{
+$('reset').onclick=()=>{
   hotelSel=null;ls.set('roomlog.hotel',null);$('ci').value='';$('co').value='';calMode='in';repeatN=0;
   calMonth=Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),1);drawCal();getRate=rateUI($('rateBox'));$('cm').value='';
   $('done').className='msg hide';show('');renderHotels();scrollTo({top:0,behavior:'smooth'});
@@ -363,7 +352,7 @@ const clean=s=>s.trim().replace(/[ \t]+\n/g,'\n').slice(0,600);
 
 /* save */
 $('f').addEventListener('submit',async e=>{
-  e.preventDefault();if($('save').disabled)return;if(!$('save').dataset.ok){const n=$('nights');n.textContent=!ready?'Still connecting. Try again in a moment.':(!hotelSel?'Select your hotel first.':'Select your check-in and check-out dates first.');n.classList.add('bad');return}
+  e.preventDefault();if($('save').disabled)return;
   const h=hotels.find(x=>x.id===hotelSel);
   const body={hotelId:h.id,hotelName:h.name,checkIn:$('ci').value,checkOut:$('co').value,rooms,status:'active',loggedAt:new Date().toISOString(),ratings:null,rating:null,comment:null};body.comment=clean($('cm').value)||null;body.ratings=getRate();body.rating=meanR(body.ratings);
   $('save').disabled=true;show('');
@@ -371,14 +360,14 @@ $('f').addEventListener('submit',async e=>{
     let code;for(let i=0;i<5;i++){code=mkCode();if(!(await getDoc(doc(fs,'bookings',code))).exists())break}
     await setDoc(doc(fs,'bookings',code),{...body,code,createdAt:serverTimestamp()});
     mine=[code,...mine.filter(c=>c!==code)];ls.set('roomlog.mine',mine);
-    mineData.set(code,{...body,code});renderMine();$('ci').value='';$('co').value='';calMode='in';drawCal();getRate=rateUI($('rateBox'));setRooms(1);$('cm').value='';hotelSel=null;renderHotels();
+    mineData.set(code,{...body,code});renderMine();$('ci').value='';$('co').value='';calMode='in';drawCal();getRate=rateUI($('rateBox'));setRooms(1);$('cm').value='';
     const d=$('done');d.className='msg';
-    d.innerHTML=`<b>Saved.</b> ${esc(h.name)}, ${esc(nice(body.checkIn))} to ${esc(nice(body.checkOut))}. Thank you. <button class="btn" type="button" id="undo">Undo</button>`;
-    $('undo').onclick=async e=>{const u=e.currentTarget;if(u.dataset.sure!=='1'){u.dataset.sure='1';u.textContent='Tap again to undo';return}
-      try{await deleteDoc(doc(fs,'bookings',code));mine=mine.filter(c=>c!==code);ls.set('roomlog.mine',mine);mineData.delete(code);renderMine();d.textContent='Booking removed.'}
-      catch(err){try{await updateDoc(doc(fs,'bookings',code),{status:'cancelled',cancelledAt:new Date().toISOString()});await loadMine();d.textContent='Booking removed.'}catch(e2){fail(e2)}}};
+    d.innerHTML=`<b>Saved.</b> ${esc(h.name)}, ${esc(nice(body.checkIn))} to ${esc(nice(body.checkOut))}. Thank you. <button class="btn danger" type="button" id="undo">Delete this booking</button>`;
+    $('undo').onclick=async e=>{const u=e.currentTarget;if(u.dataset.sure!=='1'){u.dataset.sure='1';u.textContent='Tap again to delete';return}
+      try{await deleteDoc(doc(fs,'bookings',code));mine=mine.filter(c=>c!==code);ls.set('roomlog.mine',mine);mineData.delete(code);renderMine();d.textContent='Booking deleted.'}
+      catch(err){try{await updateDoc(doc(fs,'bookings',code),{status:'cancelled',cancelledAt:new Date().toISOString()});await loadMine();d.textContent='Booking deleted.'}catch(e2){fail(e2)}}};
   }catch(err){fail(err)}
-  $('save').disabled=false;calc();
+  calc();
 });
 
 /* my bookings: each booking is fetched by its code; nobody can list other people's */
@@ -519,37 +508,26 @@ const sheetNameFor=v=>`HOTAC LGW VERSION ${v}.pdf`;
 function sheetPreview(){const v=$('sheetVer').value.trim();$('sheetName').textContent=/^\d+(\.\d+)*$/.test(v)?'It will be saved as: '+sheetNameFor(v):''}
 $('sheetFile').onchange=()=>{const f=$('sheetFile').files[0];const m=f&&f.name.match(SHEET);if(m)$('sheetVer').value=m[1];sheetPreview()};
 $('sheetVer').oninput=()=>{sheetLowOk='';sheetPreview()};
-let sharedKey='';
-function showKey(){
-  $('keyState').textContent=sharedKey?'An upload key is saved for all administrators.':'No upload key saved yet. Paste one below; every administrator can then upload.';
-  $('keyEdit').classList.toggle('hide',!!sharedKey);
-  if(sharedKey&&!$('keyReplace')){const b=document.createElement('button');b.type='button';b.className='link';b.id='keyReplace';b.textContent='Replace key';b.onclick=()=>{$('keyEdit').classList.remove('hide');b.remove()};$('keyState').after(b)}
-}
-async function loadKey(){try{const d=await getDoc(doc(fs,'config','github'));sharedKey=d.exists()?(d.data().token||''):''}catch(e){sharedKey=''}showKey()}
-$('keySave').onclick=async()=>{
-  const t=$('ghToken').value.trim(),m=$('sheetMsg'),say=(x,err)=>{m.textContent=x;m.className='msg'+(err?' err':'')};
-  if(!/^(github_pat_|ghp_)\w{20,}$/.test(t))return say('That doesn’t look like a GitHub key. It should start github_pat_.',true);
-  try{await setDoc(doc(fs,'config','github'),{token:t,savedAt:serverTimestamp()});sharedKey=t;$('ghToken').value='';const r=$('keyReplace');if(r)r.remove();showKey();say('Key saved. Every administrator can now upload.')}
-  catch(e){say('Couldn’t save the key. Check the latest security rules are published in Firebase.',true)}
-};
+try{const k=localStorage.getItem('roomlog.ghkey');if(k){$('ghToken').value=k;$('ghRemember').checked=true}}catch(e){}
 $('sheetUp').onclick=async()=>{
-  const r=ghRepo(),f=$('sheetFile').files[0],v=$('sheetVer').value.trim(),tok=sharedKey||$('ghToken').value.trim(),m=$('sheetMsg');
+  const r=ghRepo(),f=$('sheetFile').files[0],v=$('sheetVer').value.trim(),tok=$('ghToken').value.trim(),m=$('sheetMsg');
   const say=(t,err)=>{m.textContent=t;m.className='msg'+(err?' err':'')};
   if(!r)return say('This works only on the live site (your github.io address).',true);
   if(!f)return say('Choose the PDF first.',true);
   if(!/\.pdf$/i.test(f.name))return say('That isn’t a PDF file.',true);
   if(!/^\d+(\.\d+)*$/.test(v))return say('Enter a version number such as 9.0.',true);
-  if(!tok)return say('Save a GitHub upload key first (step 3).',true);
+  if(!tok)return say('Paste your GitHub upload key.',true);
   if(f.size>25e6)return say('That file is over 25 MB, which is too big to upload this way.',true);
   if(sheetFiles.some(n=>vcmp(n.match(SHEET)[1],v)===0))return say(`Version ${v} is already on GitHub. Use a new version number.`,true);
   const cur=sheetFiles.length?sheetFiles[sheetFiles.length-1].match(SHEET)[1]:null;
   if(cur&&vcmp(v,cur)<0&&sheetLowOk!==v){sheetLowOk=v;return say(`Version ${v} is lower than the current one (${cur}), and the app always opens the highest number. Tap Upload again if you still want to add it.`,true)}
+  try{if($('ghRemember').checked)localStorage.setItem('roomlog.ghkey',tok);else localStorage.removeItem('roomlog.ghkey')}catch(e){}
   const name=sheetNameFor(v);$('sheetUp').disabled=true;say('Uploading '+name+'…');
   try{
     const b64=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=no;fr.readAsDataURL(f)});
     const res=await fetch(`https://api.github.com/repos/${r.owner}/${r.repo}/contents/${encodeURIComponent(name)}`,{method:'PUT',headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'},body:JSON.stringify({message:'Add '+name,content:b64})});
     if(res.ok){say(`Uploaded ${name}. The Hotel information link will open it once GitHub has republished the site, usually within a couple of minutes.`);$('sheetFile').value='';$('sheetVer').value='';sheetPreview();loadSheets()}
-    else if(res.status===401){say('GitHub didn’t accept the saved upload key. It has probably expired: make a new one and use Replace key.',true)}
+    else if(res.status===401)say('GitHub didn’t accept the upload key. Check it was pasted in full and hasn’t expired.',true);
     else if(res.status===403||res.status===404)say('The upload key isn’t allowed to change this repository. It needs Contents set to Read and write, for this repository.',true);
     else if(res.status===422)say('GitHub refused the file. A file with that name may already exist.',true);
     else say('The upload didn’t work (GitHub said '+res.status+'). Try again in a few minutes.',true);
@@ -587,7 +565,7 @@ if(!firebaseConfig||!firebaseConfig.apiKey||/PASTE/i.test(firebaseConfig.apiKey)
     hotelsUnsub=onSnapshot(collection(fs,'hotels'),s=>{hotels=s.docs.map(d=>({id:d.id,...d.data()}));renderHotels();renderMine()},e=>fail(e));
     if(unsubAll){unsubAll();unsubAll=null}
     if(isAdmin)unsubAll=onSnapshot(collection(fs,'bookings'),s=>{allBookings=new Map(s.docs.map(d=>[d.id,d.data()]));if(!$('v-rep').classList.contains('hide'))renderReport()},e=>fail(e));
-    if(isAdmin){renderReport();loadSheets();loadKey()}
+    if(isAdmin){renderReport();loadSheets()}
     calc();loadMine();
   });
 }
